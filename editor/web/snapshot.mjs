@@ -14,6 +14,7 @@ try {
   console.log("[snapshot] empacotando o projeto Remotion...");
   execSync("node_modules/.bin/remotion bundle src/index.ts --out-dir=.remotion-bundle", { stdio: "inherit" });
   const sandbox = await createSandbox({ onProgress: ({ progress, message }) => console.log(`[snapshot] ${message} (${Math.round(progress * 100)}%)`) });
+  await sandbox.mkDir("remotion-bundle"); // o pacote cria as subpastas, mas não esta pasta raiz
   await addBundleToSandbox({ sandbox, bundleDir: ".remotion-bundle" });
   const { snapshotId } = await sandbox.snapshot({ expiration: 0 });
   await put(`snapshot-cache/${id}.json`, JSON.stringify({ snapshotId }), { access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
