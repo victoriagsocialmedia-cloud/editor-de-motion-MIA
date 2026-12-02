@@ -1,0 +1,53 @@
+{
+ "nome": "exemplo",
+ "texto": "Editar vídeo | não precisa ser *difícil.\nEscreva o roteiro, | uma ideia por *linha.\nEscolha o estilo | de cada *cena.\npouco. simples. *rápido.\nDepois é só | *renderizar.\nAgora ficou | *fácil.",
+ "cenas": [
+  {
+   "kicker": "Editar vídeo",
+   "title": "não precisa ser *difícil.",
+   "modelo": "gancho",
+   "imagem": null,
+   "transicao": "circulo"
+  },
+  {
+   "kicker": "Escreva o roteiro,",
+   "title": "uma ideia por *linha.",
+   "modelo": "editorial",
+   "imagem": "inss/pasta.png",
+   "transicao": "queda"
+  },
+  {
+   "kicker": "Escolha o estilo",
+   "title": "de cada *cena.",
+   "modelo": "escuro",
+   "imagem": "assets/robo.png",
+   "transicao": "whip"
+  },
+  {
+   "title": "pouco. simples. *rápido.",
+   "modelo": "agencia",
+   "imagem": null,
+   "transicao": "zoom"
+  },
+  {
+   "kicker": "Depois é só",
+   "title": "*renderizar.",
+   "modelo": "explicacao",
+   "imagem": null,
+   "transicao": "corte"
+  },
+  {
+   "kicker": "Agora ficou",
+   "title": "*fácil.",
+   "modelo": "gancho",
+   "imagem": "assets/lampada.png",
+   "transicao": "queda"
+  }
+ ],
+ "destaque": "#E8101B",
+ "marcador": "#F6DA3C",
+ "temaGancho": "escuro",
+ "ritmo": 1,
+ "narracao": null,
+ "tempos": null
+}

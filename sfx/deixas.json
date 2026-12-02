@@ -1,0 +1,330 @@
+{
+ "duracao": 26.88,
+ "fps": 30,
+ "eventos": [
+  {
+   "quadro": 34,
+   "som": "impacto",
+   "dur": 0.4666666666666667,
+   "db": -9,
+   "nome": "impacto em motivação"
+  },
+  {
+   "quadro": 47,
+   "som": "risco",
+   "dur": 0.26666666666666666,
+   "db": -14,
+   "nome": "risco na palavra"
+  },
+  {
+   "quadro": 59,
+   "som": "pincelada",
+   "dur": 0.5333333333333333,
+   "db": -13,
+   "nome": "M11 pincelada"
+  },
+  {
+   "quadro": 88,
+   "som": "agua",
+   "dur": 0.8666666666666667,
+   "db": -17,
+   "nome": "água do regador",
+   "pan": 0.25
+  },
+  {
+   "quadro": 98,
+   "som": "lapis",
+   "dur": 0.3333333333333333,
+   "db": -17,
+   "nome": "círculo desenhado",
+   "pan": -0.25
+  },
+  {
+   "quadro": 114,
+   "som": "queda",
+   "dur": 0.5666666666666667,
+   "db": -13,
+   "nome": "M8 queda"
+  },
+  {
+   "quadro": 148,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 1",
+   "tom": 0,
+   "pan": -0.3
+  },
+  {
+   "quadro": 154,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 2",
+   "tom": 1,
+   "pan": -0.2
+  },
+  {
+   "quadro": 160,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 3",
+   "tom": 2,
+   "pan": -0.1
+  },
+  {
+   "quadro": 166,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 4",
+   "tom": 3,
+   "pan": 0
+  },
+  {
+   "quadro": 172,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 5",
+   "tom": 4,
+   "pan": 0.09999999999999998
+  },
+  {
+   "quadro": 178,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 6",
+   "tom": 5,
+   "pan": 0.2
+  },
+  {
+   "quadro": 184,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 7",
+   "tom": 6,
+   "pan": 0.3
+  },
+  {
+   "quadro": 190,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 8",
+   "tom": 7,
+   "pan": -0.3
+  },
+  {
+   "quadro": 196,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 9",
+   "tom": 8,
+   "pan": -0.2
+  },
+  {
+   "quadro": 202,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 10",
+   "tom": 9,
+   "pan": -0.1
+  },
+  {
+   "quadro": 208,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 11",
+   "tom": 10,
+   "pan": 0
+  },
+  {
+   "quadro": 214,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 12",
+   "tom": 11,
+   "pan": 0.09999999999999998
+  },
+  {
+   "quadro": 220,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 13",
+   "tom": 12,
+   "pan": 0.2
+  },
+  {
+   "quadro": 226,
+   "som": "tique",
+   "dur": 0.1,
+   "db": -16,
+   "nome": "dia 14",
+   "tom": 13,
+   "pan": 0.3
+  },
+  {
+   "quadro": 248,
+   "som": "whip",
+   "dur": 0.6,
+   "db": -12,
+   "nome": "M7 whip"
+  },
+  {
+   "quadro": 276,
+   "som": "pop",
+   "dur": 0.2,
+   "db": -14,
+   "nome": "cartão aparece"
+  },
+  {
+   "quadro": 313,
+   "som": "clique",
+   "dur": 0.13333333333333333,
+   "db": -11,
+   "nome": "clique do cursor"
+  },
+  {
+   "quadro": 316,
+   "som": "acerto",
+   "dur": 0.4666666666666667,
+   "db": -17,
+   "nome": "caixa marcada"
+  },
+  {
+   "quadro": 368,
+   "som": "acerto",
+   "dur": 0.4666666666666667,
+   "db": -16,
+   "nome": "contador vai a 2",
+   "tom": 5
+  },
+  {
+   "quadro": 377,
+   "som": "lamina",
+   "dur": 0.26666666666666666,
+   "db": -13,
+   "nome": "M5 lâmina 1",
+   "pan": -0.4
+  },
+  {
+   "quadro": 386,
+   "som": "lamina",
+   "dur": 0.26666666666666666,
+   "db": -14,
+   "nome": "M5 lâmina 2",
+   "pan": 0.4,
+   "tom": 3
+  },
+  {
+   "quadro": 389,
+   "som": "batida",
+   "dur": 0.3333333333333333,
+   "db": -10,
+   "nome": "batida pouco.",
+   "tom": 0
+  },
+  {
+   "quadro": 416,
+   "som": "batida",
+   "dur": 0.3333333333333333,
+   "db": -10,
+   "nome": "batida simples.",
+   "tom": 3
+  },
+  {
+   "quadro": 440,
+   "som": "batida",
+   "dur": 0.3333333333333333,
+   "db": -10,
+   "nome": "batida todo",
+   "tom": 6
+  },
+  {
+   "quadro": 466,
+   "som": "faixa",
+   "dur": 0.36666666666666664,
+   "db": -13,
+   "nome": "M6 faixa"
+  },
+  {
+   "quadro": 509,
+   "som": "voo",
+   "dur": 0.5333333333333333,
+   "db": -18,
+   "nome": "celular entra"
+  },
+  {
+   "quadro": 540,
+   "som": "notificacao",
+   "dur": 0.6,
+   "db": -13,
+   "nome": "notificação"
+  },
+  {
+   "quadro": 580,
+   "som": "crescer",
+   "dur": 0.4666666666666667,
+   "db": -14,
+   "nome": "planta cresce"
+  },
+  {
+   "quadro": 580,
+   "som": "impacto",
+   "dur": 0.4,
+   "db": -13,
+   "nome": "susto"
+  },
+  {
+   "quadro": 600,
+   "som": "zoom",
+   "dur": 0.5666666666666667,
+   "db": -12,
+   "nome": "M10 zoom"
+  },
+  {
+   "quadro": 619,
+   "som": "brilho",
+   "dur": 0.6,
+   "db": -20,
+   "nome": "partículas surgem"
+  },
+  {
+   "quadro": 646,
+   "som": "enchimento",
+   "dur": 0.8666666666666667,
+   "db": -15,
+   "nome": "anéis se formam"
+  },
+  {
+   "quadro": 679,
+   "som": "succao",
+   "dur": 0.23333333333333334,
+   "db": -14,
+   "nome": "M4 círculo"
+  },
+  {
+   "quadro": 686,
+   "som": "grave",
+   "dur": 0.6,
+   "db": -12,
+   "nome": "M4 impacto no preto"
+  },
+  {
+   "quadro": 727,
+   "som": "broto",
+   "dur": 1,
+   "db": -14,
+   "nome": "broto nasce"
+  }
+ ]
+}

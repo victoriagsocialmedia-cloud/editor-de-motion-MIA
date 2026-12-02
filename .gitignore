@@ -1,0 +1,19 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+editor/config.local.json
+
+# Editor: arquivos locais (chave, compilado, envios e projetos da pessoa)
+editor/dist
+editor/config.local.json
+public/editor/
+projetos/*
+!projetos/exemplo.json
+web-dist/
+.vercel
+__pycache__/
