@@ -1,8 +1,18 @@
 {
   "framework": null,
   "installCommand": "npm install",
-  "buildCommand": "node editor/web/build.mjs",
+  "buildCommand": "node editor/web/build.mjs && node editor/web/snapshot.mjs",
   "outputDirectory": "web-dist",
   "cleanUrls": true,
+  "functions": {
+    "api/render.mjs": { "maxDuration": 300 },
+    "api/voz/[acao].mjs": { "maxDuration": 120 },
+    "api/sincronizar.mjs": { "maxDuration": 120 },
+    "api/inspiracao.mjs": { "maxDuration": 120 }
+  },
+  "rewrites": [
+    { "source": "/editor/:path*", "destination": "/api/f?p=editor/:path*" },
+    { "source": "/inspiracao/:path*", "destination": "/api/f?p=inspiracao/:path*" }
+  ],
   "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }]
 }

@@ -6,6 +6,7 @@ import { REFERENCIAS, Referencia } from "../../src/editor/referencias";
 import { FONTES_APOIO, FONTES_TITULO, FonteApoio, FonteTitulo } from "../../src/editor/fontes";
 import { eventosSfx } from "../../src/editor/sfx";
 import { EXEMPLO } from "../../src/editor/exemplo";
+import { analisarVideo, enviarParaNuvem, sincronizarPelasPausas } from "./nuvem";
 
 type Arquivos = { imagens: string[]; audios: string[]; fontes: string[] };
 
@@ -50,7 +51,7 @@ const srt = (proj: Projeto) => {
   };
   return montar(proj).cenas.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(Math.max(c.start + 0.3, c.end - 0.05))}\n${[...c.kickerWords, ...c.titleWords].map((w) => w.text).join(" ")}\n`).join("\n");
 };
-type Status = { ativo: boolean; fase: string; progresso: number; saida?: string; erro?: string; aviso?: string };
+type Status = { ativo: boolean; fase: string; progresso: number; saida?: string; erro?: string; aviso?: string; sandboxId?: string; cmdId?: string };
 type Analise = Inspiracao & { folhas?: string[]; destaque?: string | null; video?: string };
 type Aba = "roteiro" | "audio" | "voz" | "referencias" | "cenas" | "legendas" | "fontes" | "cores" | "inspiracao";
 type VozCfg = { temChave: boolean; vozes: { id: string; nome: string; descricao: string }[]; modelos: { id: string; nome: string; custoPorCaractere: number }[] };
@@ -66,22 +67,23 @@ const PALETAS: [string, string, string][] = [
   ["Agência · V04", "#C20413", "#F4B405"],
 ];
 
-/** versão web (Vercel): sem servidor local; render, voz, envios e inspiração ficam no computador */
+/** versão hospedada (Vercel): entra com senha; arquivos no Blob, voz e render nas funções do servidor */
 declare const __WEB__: boolean | undefined;
 const WEB = typeof __WEB__ !== "undefined" && !!__WEB__;
-const SO_NO_PC = "Disponível só no editor instalado no computador (Abrir editor.bat).";
 
-const ABAS = TODAS_ABAS.filter(([k]) => !WEB || !["audio", "voz", "inspiracao"].includes(k));
+const ABAS = TODAS_ABAS;
 
 const api = async (url: string, init?: RequestInit) => {
-  if (WEB) {
-    if (url === "/api/arquivos") return fetch("/arquivos.json").then((r) => r.json());
-    if (url === "/api/projetos") return { projetos: [] };
-    if (url === "/api/voz/config") return { temChave: false, vozes: [], modelos: [] };
-    throw new Error(SO_NO_PC);
+  if (WEB && url === "/api/arquivos") {
+    const [fixos, enviados] = await Promise.all([fetch("/arquivos.json").then((r) => r.json()), apiBase(url)]);
+    return { imagens: [...fixos.imagens, ...enviados.imagens], audios: enviados.audios, fontes: enviados.fontes };
   }
+  return apiBase(url, init);
+};
+const apiBase = async (url: string, init?: RequestInit) => {
   const r = await fetch(url, init);
   const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && WEB) { window.dispatchEvent(new Event("sessao-expirada")); throw new Error(j.erro ?? "Entre com a senha."); }
   if (!r.ok) throw new Error(j.erro ?? r.statusText);
   return j;
 };
@@ -198,9 +200,10 @@ const App: React.FC = () => {
 
   useEffect(() => {
     if (!status?.ativo) return;
-    const t = setInterval(() => api("/api/status").then(setStatus).catch(() => undefined), 1000);
+    const ids = status.sandboxId ? `?sandboxId=${encodeURIComponent(status.sandboxId)}&cmdId=${encodeURIComponent(status.cmdId ?? "")}` : "";
+    const t = setInterval(() => api(`/api/status${ids}`).then((s) => setStatus((antes) => ({ ...s, sandboxId: antes?.sandboxId, cmdId: antes?.cmdId }))).catch(() => undefined), WEB ? 3000 : 1000);
     return () => clearInterval(t);
-  }, [status?.ativo]);
+  }, [status?.ativo, status?.sandboxId]);
 
   const duracao = useMemo(() => duracaoEmQuadros(proj), [proj]);
   const { cenas: cenasTempo, narrado } = useMemo(() => montar(proj), [proj]);
@@ -210,10 +213,13 @@ const App: React.FC = () => {
 
   const enviar = async (arquivo: File) => {
     setMsg(`Enviando ${arquivo.name}...`);
-    const j = await api(`/api/enviar?nome=${encodeURIComponent(arquivo.name)}`, { method: "POST", body: arquivo });
+    const eFonte = /\.(ttf|otf|woff2?)$/i.test(arquivo.name);
+    const caminho: string = WEB
+      ? await enviarParaNuvem(arquivo, eFonte ? "editor/fontes" : "editor")
+      : (await api(`/api/enviar?nome=${encodeURIComponent(arquivo.name)}`, { method: "POST", body: arquivo })).caminho;
     atualizarListas();
-    setMsg(`Arquivo salvo: ${j.caminho}`);
-    return j.caminho as string;
+    setMsg(`Arquivo salvo: ${caminho}`);
+    return caminho;
   };
 
   const salvar = async () => {
@@ -290,7 +296,9 @@ const App: React.FC = () => {
     if (!proj.narracao) throw new Error("Escolha ou envie o áudio primeiro.");
     if (!roteiroFalado.palavras.length) throw new Error("Escreva o roteiro na aba Roteiro (o mesmo texto falado no áudio).");
     if (modo === "elevenlabs" && !window.confirm("Transcrever no ElevenLabs usa créditos da SUA conta. Continuar?")) return;
-    const j = await api("/api/sincronizar", json({ audio: proj.narracao, palavras: roteiroFalado.palavras, fimDeCena: roteiroFalado.fimDeCena, modo }));
+    const j = WEB && modo === "pausas"
+      ? await sincronizarPelasPausas(`/${proj.narracao}`, roteiroFalado.palavras, roteiroFalado.fimDeCena)
+      : await api("/api/sincronizar", json({ audio: proj.narracao, palavras: roteiroFalado.palavras, fimDeCena: roteiroFalado.fimDeCena, modo }));
     mudar({ tempos: j.tempos });
     setResultadoAudio(modo === "pausas"
       ? `Sincronizado pelas pausas: ${j.trechos} trechos de fala para ${j.total} palavras. É aproximado; confira a prévia.`
@@ -437,7 +445,12 @@ const App: React.FC = () => {
   const vozAba = (
     <>
       <div className="titulo">Sua chave do ElevenLabs</div>
-      {vozCfg.temChave ? (
+      {WEB ? (
+        <div className="linha">
+          <span className="chip" style={vozCfg.temChave ? { color: "var(--ok)", borderColor: "var(--ok)" } : undefined}>{vozCfg.temChave ? "✓ chave cadastrada no servidor" : "chave ainda não cadastrada no servidor"}</span>
+          <span className="ajuda">{vozCfg.temChave ? "A chave fica guardada na Vercel e nunca aparece nesta tela." : "Cadastre a variável ELEVENLABS_API_KEY no painel da Vercel e faça um novo deploy."}</span>
+        </div>
+      ) : vozCfg.temChave ? (
         <div className="linha">
           <span className="chip" style={{ color: "var(--ok)", borderColor: "var(--ok)" }}>✓ chave cadastrada neste computador</span>
           <button className="botao" onClick={() => salvarChave("")}>Remover chave</button>
@@ -725,7 +738,11 @@ const App: React.FC = () => {
         </label>
       ) : null}
       <div className="titulo">Efeitos sonoros</div>
-      <label className="linha"><input type="checkbox" checked={efeitos} onChange={(e) => setEfeitos(e.target.checked)} /> Criar efeitos automáticos no render (impactos, cliques e transições)</label>
+      {WEB ? (
+        <div className="ajuda">Na versão web o vídeo sai com a narração, mas sem os efeitos sonoros automáticos. Para ter os efeitos, renderize no editor do computador.</div>
+      ) : (
+        <label className="linha"><input type="checkbox" checked={efeitos} onChange={(e) => setEfeitos(e.target.checked)} /> Criar efeitos automáticos no render (impactos, cliques e transições)</label>
+      )}
     </>
   );
 
@@ -735,13 +752,21 @@ const App: React.FC = () => {
       <div className="ajuda" style={{ marginBottom: 10 }}>Cole um link público de vídeo (Pinterest ou um .mp4). O editor baixa o vídeo, mede cores e ritmo de cortes e sugere um estilo. Instagram e TikTok costumam pedir login: nesse caso, envie o arquivo.</div>
       <div className="linha">
         <input className="campo" style={{ flex: 1 }} placeholder="https://pin.it/..." value={link} onChange={(e) => setLink(e.target.value)} />
-        <button className="principal" disabled={!link.trim() || analisando} onClick={() => analisar(() => api("/api/inspiracao", json({ link })))}>{analisando ? "Analisando..." : "Analisar"}</button>
+        <button className="principal" disabled={!link.trim() || analisando} onClick={() => analisar(WEB
+          ? async () => {
+              setMsg("Baixando o vídeo do link...");
+              const b = await api("/api/inspiracao", json({ link }));
+              return analisarVideo(b.video, { titulo: b.titulo, link: b.link }, async (blob, nome) => { const c = await enviarParaNuvem(new File([blob], nome, { type: "image/jpeg" }), "inspiracao"); return `/${c}`; }, setMsg).then((a) => ({ ...a, video: b.video }));
+            }
+          : () => api("/api/inspiracao", json({ link })))}>{analisando ? "Analisando..." : "Analisar"}</button>
       </div>
       <label className="botao" style={{ display: "inline-block", marginTop: 10 }}>
         ou enviar um vídeo do computador
         <input type="file" accept=".mp4,.mov,.webm" hidden onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) analisar(() => api(`/api/inspiracao-arquivo?nome=${encodeURIComponent(f.name)}`, { method: "POST", body: f }));
+          if (f) analisar(WEB
+            ? () => analisarVideo(f, { titulo: f.name }, async (blob, nome) => { const c = await enviarParaNuvem(new File([blob], nome, { type: "image/jpeg" }), "inspiracao"); return `/${c}`; }, setMsg)
+            : () => api(`/api/inspiracao-arquivo?nome=${encodeURIComponent(f.name)}`, { method: "POST", body: f }));
         }} />
       </label>
       {analisando ? <div className="ajuda" style={{ marginTop: 12 }}>Baixando e analisando quadro a quadro. Pode levar até um minuto.</div> : null}
@@ -783,21 +808,7 @@ const App: React.FC = () => {
       <div className="topo">
         <div className="marca"><img src="/marca/mia-horizontal-coral-on-dark.png" alt="MIA Advogados" /><span>Editor de motion</span></div>
         <input className="campo" style={{ width: 190 }} value={proj.nome} onChange={(e) => mudar({ nome: e.target.value })} aria-label="Nome do projeto" />
-        {WEB ? (
-          <>
-            <label className="botao">
-              Abrir arquivo
-              <input type="file" accept=".json" hidden onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                try { setProj({ ...EXEMPLO, ...JSON.parse(await f.text()) }); setMsg(`Projeto "${f.name}" aberto.`); }
-                catch { setMsg("Esse arquivo não é um projeto do editor."); }
-                e.target.value = "";
-              }} />
-            </label>
-            <button className="botao" onClick={() => baixar(`${proj.nome}.json`, JSON.stringify(proj, null, 1))}>Baixar projeto</button>
-          </>
-        ) : (
+        {(
           <>
             <select className="campo" style={{ width: 170 }} value="" onChange={(e) => abrir(e.target.value)} aria-label="Abrir projeto">
               <option value="">Abrir projeto...</option>
@@ -809,13 +820,9 @@ const App: React.FC = () => {
         <button className="botao" onClick={() => setProj({ ...EXEMPLO, nome: "novo", texto: "", cenas: [], inspiracao: null })}>Novo</button>
         <div className="espaco" />
         <span className="chip">{(duracao / FPS).toFixed(1)} s · 1080×1920</span>
-        {WEB ? (
-          <span className="chip" title={SO_NO_PC}>Versão web · prévia</span>
-        ) : (
-          <button className="principal" onClick={renderizar} disabled={!!status?.ativo || !cenasTempo.length}>{status?.ativo ? "Renderizando..." : "Renderizar vídeo"}</button>
-        )}
+        <button className="principal" onClick={renderizar} disabled={!!status?.ativo || !cenasTempo.length}>{status?.ativo ? "Renderizando..." : "Renderizar vídeo"}</button>
+        {WEB ? <button className="botao" onClick={() => fetch("/api/sessao", { method: "DELETE" }).then(() => location.reload())}>Sair</button> : null}
       </div>
-      {WEB ? <div className="aviso" style={{ margin: "14px 22px 0" }}>Versão web para montar e conferir a prévia. Para renderizar, gerar voz, enviar arquivos e analisar inspiração, use o editor no computador. Baixe o projeto e abra lá.</div> : null}
 
       <div className="grade">
         <div className="painel">
@@ -844,8 +851,8 @@ const App: React.FC = () => {
                 {status.aviso ? <div className="ajuda" style={{ color: "var(--alerta)" }}>{status.aviso}</div> : null}
                 {status.saida ? (
                   <div style={{ marginTop: 6 }}>
-                    <a href={`/out/${encodeURIComponent(status.saida)}`} target="_blank" rel="noreferrer">Abrir {status.saida}</a>{" · "}
-                    <a href="#" onClick={(e) => { e.preventDefault(); api("/api/abrir-pasta", { method: "POST" }); }}>mostrar na pasta</a>
+                    <a href={status.saida.startsWith("http") ? status.saida : `/out/${encodeURIComponent(status.saida)}`} target="_blank" rel="noreferrer" download={WEB ? "video.mp4" : undefined}>{WEB ? "Abrir o vídeo pronto" : `Abrir ${status.saida}`}</a>
+                    {WEB ? null : <>{" · "}<a href="#" onClick={(e) => { e.preventDefault(); api("/api/abrir-pasta", { method: "POST" }); }}>mostrar na pasta</a></>}
                   </div>
                 ) : null}
               </div>
@@ -857,4 +864,43 @@ const App: React.FC = () => {
   );
 };
 
-createRoot(document.getElementById("app")!).render(<App />);
+/** versão hospedada: pede a senha antes de abrir o editor */
+const Entrada: React.FC = () => {
+  const [estado, setEstado] = useState<"verificando" | "entrar" | "ok">(WEB ? "verificando" : "ok");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  useEffect(() => {
+    if (!WEB) return;
+    fetch("/api/sessao").then((r) => setEstado(r.ok ? "ok" : "entrar")).catch(() => setEstado("entrar"));
+    const f = () => setEstado("entrar");
+    window.addEventListener("sessao-expirada", f);
+    return () => window.removeEventListener("sessao-expirada", f);
+  }, []);
+  const entrar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEnviando(true);
+    setErro("");
+    try {
+      const r = await fetch("/api/sessao", json({ senha }));
+      if (r.ok) { setEstado("ok"); setSenha(""); } else setErro(((await r.json().catch(() => ({}))) as { erro?: string }).erro ?? "Não consegui entrar.");
+    } catch { setErro("Sem conexão. Tente de novo."); }
+    setEnviando(false);
+  };
+  if (estado === "ok") return <App />;
+  if (estado === "verificando") return null;
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 20 }}>
+      <form onSubmit={entrar} className="painel" style={{ width: "min(380px, 100%)", padding: 28 }}>
+        <img src="/marca/mia-horizontal-coral-on-light.png" alt="MIA Advogados" style={{ height: 34, display: "block", marginBottom: 22 }} />
+        <div className="titulo">Editor de motion</div>
+        <div className="ajuda" style={{ marginBottom: 14 }}>Digite a senha para abrir o editor.</div>
+        <input className="campo" type="password" autoFocus autoComplete="current-password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} aria-label="Senha" />
+        {erro ? <div className="aviso">{erro}</div> : null}
+        <button className="principal" style={{ width: "100%", marginTop: 14 }} disabled={!senha || enviando}>{enviando ? "Entrando..." : "Entrar"}</button>
+      </form>
+    </div>
+  );
+};
+
+createRoot(document.getElementById("app")!).render(<Entrada />);
