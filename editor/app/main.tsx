@@ -53,10 +53,10 @@ const srt = (proj: Projeto) => {
 };
 type Status = { ativo: boolean; fase: string; progresso: number; saida?: string; erro?: string; aviso?: string; sandboxId?: string; cmdId?: string };
 type Analise = Inspiracao & { folhas?: string[]; destaque?: string | null; video?: string };
-type Aba = "roteiro" | "audio" | "voz" | "referencias" | "cenas" | "legendas" | "fontes" | "cores" | "inspiracao";
+type Aba = "roteiro" | "audio" | "voz" | "referencias" | "cenas" | "legendas" | "fontes" | "cores" | "inspiracao" | "galeria";
 type VozCfg = { temChave: boolean; vozes: { id: string; nome: string; descricao: string }[]; modelos: { id: string; nome: string; custoPorCaractere: number }[] };
 
-const TODAS_ABAS: [Aba, string][] = [["roteiro", "Roteiro"], ["audio", "Áudio"], ["voz", "Gerar voz"], ["referencias", "Referências"], ["cenas", "Cenas"], ["legendas", "Legendas"], ["fontes", "Fontes"], ["cores", "Cores e som"], ["inspiracao", "Inspiração"]];
+const TODAS_ABAS: [Aba, string][] = [["roteiro", "Roteiro"], ["audio", "Áudio"], ["voz", "Gerar voz"], ["referencias", "Referências"], ["cenas", "Cenas"], ["legendas", "Legendas"], ["fontes", "Fontes"], ["cores", "Cores e som"], ["inspiracao", "Inspiração"], ["galeria", "Galeria"]];
 
 const PALETAS: [string, string, string][] = [
   ["Vermelho criador · V01", "#E8101B", "#F6DA3C"],
@@ -71,7 +71,35 @@ const PALETAS: [string, string, string][] = [
 declare const __WEB__: boolean | undefined;
 const WEB = typeof __WEB__ !== "undefined" && !!__WEB__;
 
-const ABAS = TODAS_ABAS;
+const ABAS = WEB ? TODAS_ABAS : TODAS_ABAS.filter(([k]) => k !== "galeria");
+
+type VideoPronto = { nome: string; url: string; data: string; tamanho: number };
+/** Galeria: todos os vídeos já renderizados na plataforma, visível para quem tem a senha */
+const Galeria: React.FC = () => {
+  const [videos, setVideos] = useState<VideoPronto[] | null>(null);
+  const [erro, setErro] = useState("");
+  useEffect(() => {
+    fetch("/api/galeria").then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.erro ?? "Erro"); setVideos(j.videos); }).catch((e) => setErro(e.message));
+  }, []);
+  return (
+    <>
+      <div className="titulo">Galeria · vídeos já editados</div>
+      <div className="ajuda" style={{ marginBottom: 12 }}>Todos os vídeos renderizados nesta plataforma aparecem aqui e ficam visíveis para quem usa o editor.</div>
+      {erro ? <div className="aviso">{erro}</div> : videos === null ? <div className="ajuda">Carregando...</div> : videos.length === 0 ? <div className="ajuda">Nenhum vídeo renderizado ainda.</div> : (
+        <div className="cartoes g3">
+          {videos.map((v) => (
+            <div key={v.url} className="cartao" style={{ cursor: "default" }}>
+              <video src={v.url} controls preload="metadata" playsInline style={{ width: "100%", aspectRatio: "9 / 16", background: "#242916", borderRadius: 8, display: "block" }} />
+              <div className="nome" style={{ fontSize: 12, overflowWrap: "anywhere" }}>{v.nome}</div>
+              <div className="desc">{new Date(v.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} · {(v.tamanho / 1e6).toFixed(1)} MB</div>
+              <a href={v.url} download target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>Baixar</a>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+};
 
 const api = async (url: string, init?: RequestInit) => {
   if (WEB && url === "/api/arquivos") {
@@ -801,7 +829,7 @@ const App: React.FC = () => {
     </>
   );
 
-  const conteudo = { roteiro, audio, voz: vozAba, referencias, cenas, legendas, fontes, cores, inspiracao }[aba];
+  const conteudo = { roteiro, audio, voz: vozAba, referencias, cenas, legendas, fontes, cores, inspiracao, galeria: <Galeria /> }[aba];
 
   return (
     <>
