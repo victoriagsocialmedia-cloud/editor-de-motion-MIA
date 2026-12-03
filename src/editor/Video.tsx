@@ -9,13 +9,23 @@ export const FPS = 30;
 
 export const MODELOS = {
   gancho: { nome: "Gancho", ref: "V01", descricao: "Frase forte no centro, destaque colorido" },
-  editorial: { nome: "Editorial com objeto", ref: "V14 + V13", descricao: "Título à esquerda, marca-texto e objeto 3D" },
+  editorial: { nome: "Editorial com objeto", ref: "V14", descricao: "Título à esquerda, marca-texto e objeto 3D" },
   escuro: { nome: "Escuro com brilho", ref: "V09", descricao: "Fundo escuro, brilho colorido e barra de progresso" },
   agencia: { nome: "Tipografia de agência", ref: "V04", descricao: "Cor chapada, letra enorme e faixas de texto" },
   explicacao: { nome: "Explicação", ref: "V12", descricao: "Partículas que viram anéis na palavra-chave" },
-  papel: { nome: "Colagem em papel", ref: "V06 + V11 + V16", descricao: "Papel com grade, serifa, pincelada e recorte em P&B" },
-  saas: { nome: "Interface clara", ref: "V05 + V03 + V18", descricao: "Fundo menta, título à esquerda e cartão de app" },
-  cinema: { nome: "Documentário P&B", ref: "V08 + V15", descricao: "Cinza com vinheta, caixa colorida e foto em P&B" },
+  papel: { nome: "Colagem em papel", ref: "V06", descricao: "Papel com grade, serifa, pincelada e recorte em P&B" },
+  saas: { nome: "Interface clara", ref: "V05", descricao: "Fundo menta, título à esquerda e cartão de app" },
+  cinema: { nome: "Documentário P&B", ref: "V08", descricao: "Cinza com vinheta, caixa colorida e foto em P&B" },
+  minimal: { nome: "Minimal dourado", ref: "V02", descricao: "Branco, muito respiro, halo dourado na palavra-chave" },
+  kinetic: { nome: "Kinetic teal", ref: "V17", descricao: "Preto, faixa diagonal, texto empilhado e objeto em órbita" },
+  lancamento: { nome: "Lançamento SaaS verde", ref: "V03", descricao: "Verde escuro com mesh e cartão de app em perspectiva" },
+  interface: { nome: "Microanimação de interface", ref: "V18", descricao: "Chip de conta, pulso circular e check" },
+  showcase: { nome: "Showcase mixed media", ref: "V07", descricao: "Câmera inclinada, fita zebrada e um mundo de cor por cena" },
+  colagem: { nome: "Colagem P&B", ref: "V11", descricao: "Grade de pontos, serifa Didone e círculo pontilhado" },
+  cursor: { nome: "Cursor e seleção", ref: "V16", descricao: "Cinza com formas desfocadas, caixa de seleção e cursor" },
+  objetos: { nome: "Objeto 3D flutuante", ref: "V10", descricao: "Cinza claro, quase sem texto, objeto grande com brilho" },
+  amarelo: { nome: "Explainer amarelo", ref: "V13", descricao: "Imagem de papel rasgado alternando cima/baixo e marca-texto" },
+  arquivo: { nome: "Biografia de arquivo", ref: "V15", descricao: "Carta ao fundo, foto que sobe da moldura e palavra gigante" },
 } as const;
 
 export const TRANSICOES = {
@@ -466,7 +476,255 @@ const Cinema: React.FC<CenaProps> = ({ c, proj, est }) => {
   );
 };
 
-const CENAS: Record<Modelo, React.FC<CenaProps>> = { gancho: Gancho, editorial: Editorial, escuro: Escuro, agencia: Agencia, explicacao: Explicacao, papel: Papel, saas: Saas, cinema: Cinema };
+/* ---------- modelos fiéis a cada referência (um por vídeo) ---------- */
+
+const rotuloDe = (c: Cena) => c.kickerWords.map((w) => w.text).join(" ");
+
+/** V02: branco, muito respiro, palavra-chave em serifa itálica dourada com halo */
+const Minimal: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const halo = p(f, momentoDestaque(c), 20);
+  return (
+    <AbsoluteFill style={{ background: "#FCFCFC" }}>
+      <AbsoluteFill style={{ background: `radial-gradient(300px 300px at 50% 52%, ${proj.destaque}${Math.round(halo * 46).toString(16).padStart(2, "0")}, transparent 72%)` }} />
+      <div style={{ position: "absolute", left: 360, top: 0, width: 1, height: 150 * p(f, ini, 20), background: "#11111133" }} />
+      {c.imagem ? <Flutuante src={c.imagem} w={300} y={330} inicio={ini} /> : null}
+      <div style={{ position: "absolute", left: 90, right: 90, top: c.imagem ? 560 : 0, bottom: c.imagem ? undefined : 0, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center" }}>
+        <Linha c={c} words={c.kickerWords} size={34} color="#777" fonte={est.apoio} est={est} style={{ marginBottom: 18, letterSpacing: 3 }} />
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 70, 540, 4, est.titulo)} color="#111" fonte={{ ...est.titulo, italico: false }} est={est} accent={proj.destaque} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 70, textAlign: "center", fontFamily: est.apoio.familia, fontSize: 18, color: "#9a9a9a", letterSpacing: 4, opacity: p(f, ini + 10, 14) }}>{String(c.indice + 1).padStart(2, "0")}</div>
+    </AbsoluteFill>
+  );
+};
+
+/** V17: preto com faixa diagonal de cor, texto empilhado e objeto em órbita */
+const Kinetic: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const d = f - ini;
+  const faixa = p(f, ini, 10, (t) => t);
+  const ang = d / 28;
+  return (
+    <AbsoluteFill style={{ background: "#0A0B0B", overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: -300, right: -300, top: 360, height: 360, background: proj.destaque, rotate: "-14deg", translate: `${lerp(-900, 0, faixa)}px 0px`, opacity: 0.92 }} />
+      <div style={{ position: "absolute", left: 56, right: 56, top: 0, bottom: 0, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "left", textTransform: "lowercase" }}>
+        <Linha c={c} words={c.kickerWords} size={40} color="#B0B0B0" fonte={est.apoio} est={est} escuro style={{ marginBottom: 6 }} />
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 118, 600, 5, est.titulo)} color="#F2F2F2" fonte={est.titulo} est={est} accent="#0A0B0B" marker={proj.destaque} escuro style={{ lineHeight: 0.98 }} />
+      </div>
+      {c.imagem ? (
+        <At x={360 + Math.cos(ang) * 250} y={640 + Math.sin(ang) * 420}>
+          <Img src={staticFile(c.imagem)} style={{ width: 230, height: 230, objectFit: "contain", maxWidth: "none", flexShrink: 0, scale: String(0.8 + (Math.sin(ang) + 1) * 0.25), opacity: p(f, ini, 10), zIndex: Math.sin(ang) > 0 ? 3 : 0 }} />
+        </At>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+/** V03: verde escuro com mesh em movimento, cartão de app em perspectiva e título com lima */
+const Lancamento: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const card = p(f, ini + 6, 16);
+  return (
+    <AbsoluteFill style={{ background: "#082D1B", overflow: "hidden" }}>
+      <AbsoluteFill style={{ background: `radial-gradient(420px 420px at ${30 + Math.sin(f / 40) * 18}% ${25 + Math.cos(f / 50) * 10}%, ${proj.destaque}88, transparent 70%), radial-gradient(380px 380px at ${75 + Math.cos(f / 45) * 14}% ${70 + Math.sin(f / 36) * 12}%, #2B522Caa, transparent 70%)`, filter: "blur(30px)" }} />
+      <div style={{ position: "absolute", left: 56, right: 56, top: 170, textAlign: "left" }}>
+        <Linha c={c} words={c.kickerWords} size={36} color="#C0E45E" fonte={est.apoio} est={est} escuro style={{ marginBottom: 12 }} />
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 80, 600, 4, est.titulo)} color="#F9FBF7" fonte={est.titulo} est={est} accent="#C0E45E" escuro />
+      </div>
+      <div style={{ position: "absolute", left: 90, top: 720, width: 540, padding: 26, borderRadius: 30, background: "rgba(249,251,247,.96)", boxShadow: "0 50px 80px rgba(0,0,0,.4)", opacity: card, transform: `perspective(1200px) rotateX(${lerp(24, 8, card)}deg) rotateY(${lerp(-18, -6, card)}deg) translateY(${(1 - card) * 80}px)` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+          <div style={{ width: 150, height: 150, borderRadius: 28, background: "#E9F2E2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            {c.imagem ? <Img src={staticFile(c.imagem)} style={{ width: 130, height: 130, objectFit: "contain" }} /> : <div style={{ width: 60, height: 60, borderRadius: 18, background: proj.destaque }} />}
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ height: 20, width: "85%", borderRadius: 10, background: "#0E3B25" }} />
+            <div style={{ height: 14, width: "60%", borderRadius: 7, background: "#BFD2BC", marginTop: 14 }} />
+            <div style={{ height: 14, width: "72%", borderRadius: 7, background: "#BFD2BC", marginTop: 10 }} />
+          </div>
+        </div>
+      </div>
+      <div style={{ position: "absolute", right: 56, top: 650 - p(f, ini + 14, 12) * 30, padding: "10px 18px", borderRadius: 999, background: "#C0E45E", color: "#082D1B", fontFamily: est.apoio.familia, fontWeight: 700, fontSize: 22, opacity: p(f, ini + 14, 12) }}>● novo</div>
+    </AbsoluteFill>
+  );
+};
+
+/** V18: branco com chip de conta, notificação que desce, pulso circular e check */
+const Interface: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const pulso = ((f - ini) % 45) / 45;
+  const ok = p(f, momentoDestaque(c) + 4, 8);
+  return (
+    <AbsoluteFill style={{ background: "#FBFBFB" }}>
+      <div style={{ position: "absolute", left: 50, top: 130, display: "flex", alignItems: "center", gap: 14, padding: "10px 20px 10px 10px", borderRadius: 999, background: "#fff", boxShadow: "0 8px 22px rgba(0,0,0,.08)", opacity: p(f, ini, 8) }}>
+        <div style={{ width: 46, height: 46, borderRadius: 23, background: proj.destaque }} />
+        <div style={{ fontFamily: est.apoio.familia, fontSize: 22, color: "#222", fontWeight: 600 }}>{rotuloDe(c) || "minha conta"}</div>
+      </div>
+      <div style={{ position: "absolute", left: 56, right: 50, top: 260 }}>
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 76, 610, 4, est.titulo)} color="#111" fonte={est.titulo} est={est} accent={proj.destaque} />
+      </div>
+      <At x={360} y={900}>
+        <div style={{ position: "absolute", width: 300 + pulso * 260, height: 300 + pulso * 260, borderRadius: 999, border: `4px solid ${proj.destaque}`, opacity: (1 - pulso) * 0.55, flexShrink: 0 }} />
+        <div style={{ width: 300, height: 300, borderRadius: 60, background: "#fff", boxShadow: "0 24px 50px rgba(13,108,240,.18)", display: "flex", alignItems: "center", justifyContent: "center", scale: String(lerp(0.85, 1, p(f, ini + 6, 12))), flexShrink: 0 }}>
+          {c.imagem ? <Img src={staticFile(c.imagem)} style={{ width: 230, height: 230, objectFit: "contain" }} /> : <div style={{ width: 110, height: 110, borderRadius: 30, background: proj.destaque }} />}
+        </div>
+      </At>
+      <div style={{ position: "absolute", left: 360 + 90, top: 760, width: 76, height: 76, borderRadius: 38, background: ok > 0.2 ? "#4EC606" : "transparent", border: "5px solid #4EC606", color: "#fff", fontSize: 44, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", scale: String(1 + Math.sin(ok * Math.PI) * 0.25) }}>{ok > 0.2 ? "✓" : ""}</div>
+    </AbsoluteFill>
+  );
+};
+
+/** V07: cada cena ganha um "mundo" de cor; câmera inclinada com push-in e fita zebrada */
+const SHOWCASE = [["#080C0D", "#F2F2F2"], ["#F2F2F2", "#111"], ["#DC6F32", "#fff"], ["#F2C50B", "#111"], ["#1D2B64", "#fff"]];
+const Showcase: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const [fundo, cor] = SHOWCASE[c.indice % SHOWCASE.length];
+  const escuro = cor !== "#111";
+  const d = f - ini;
+  return (
+    <AbsoluteFill style={{ background: fundo, overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `perspective(1400px) rotateX(${lerp(16, 8, p(f, ini, 24))}deg) rotateZ(-3deg) scale(${1.05 + d * 0.0016})` }}>
+        <div style={{ position: "absolute", left: -80, right: -80, top: 120, height: 46, background: "repeating-linear-gradient(135deg,#111 0 24px,#F2C50B 24px 48px)", opacity: p(f, ini, 10) }} />
+        <div style={{ position: "absolute", left: 56, right: 56, top: c.imagem ? 220 : 0, bottom: c.imagem ? undefined : 0, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "left" }}>
+          <Linha c={c} words={c.kickerWords} size={38} color={cor} fonte={est.apoio} est={est} escuro={escuro} style={{ marginBottom: 8, opacity: 0.8 }} />
+          <Linha c={c} words={c.titleWords} size={caber(c.title, 104, 610, 4, est.titulo)} color={cor} fonte={est.titulo} est={est} accent={fundo === "#F2C50B" ? "#fff" : proj.destaque} escuro={escuro} />
+        </div>
+        {c.imagem ? (
+          <At x={360} y={900 + Math.sin(f / 20) * 8}>
+            <div style={{ padding: 18, background: "#fff", borderRadius: 14, boxShadow: "0 40px 70px rgba(0,0,0,.35)", rotate: "-4deg", scale: String(lerp(0.8, 1, p(f, ini + 4, 14))), flexShrink: 0 }}>
+              <Img src={staticFile(c.imagem)} style={{ width: 380, height: 380, objectFit: "contain", maxWidth: "none" }} />
+            </div>
+          </At>
+        ) : null}
+      </AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 640, height: 3, background: "#fff", opacity: p(f, ini + 2, 3) * (1 - p(f, ini + 5, 5)) }} />
+    </AbsoluteFill>
+  );
+};
+
+/** V11: branco com grade de pontos, serifa Didone, círculo pontilhado e recorte P&B que "escapa" do círculo */
+const Colagem: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const circulo = p(f, ini + 4, 22);
+  return (
+    <AbsoluteFill style={{ background: "#FAFAFA" }}>
+      <AbsoluteFill style={{ backgroundImage: "radial-gradient(#00000026 1.4px, transparent 1.4px)", backgroundSize: "30px 30px" }} />
+      <svg width={720} height={1280} style={{ position: "absolute", inset: 0 }}>
+        <circle cx="360" cy="860" r="230" fill="none" stroke="#111" strokeWidth="3" pathLength={1} strokeLinecap="round" style={{ strokeDasharray: `${circulo * 0.99} 1` }} transform="rotate(-90 360 860)" />
+      </svg>
+      {c.imagem ? (
+        <At x={360} y={820 + Math.sin(f / 22) * 5}>
+          <Img src={staticFile(c.imagem)} style={{ width: 430, height: 430, objectFit: "contain", maxWidth: "none", flexShrink: 0, filter: "grayscale(1) contrast(1.2)", translate: `${(1 - p(f, ini, 14)) * 260}px 0px` }} />
+        </At>
+      ) : null}
+      <div style={{ position: "absolute", left: 60, right: 60, top: 170 }}>
+        <Linha c={c} words={c.kickerWords} size={34} color="#444" fonte={{ ...est.apoio, italico: true }} est={est} style={{ marginBottom: 10 }} />
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 88, 600, 3, est.titulo)} color="#111" fonte={est.titulo} est={est} accent="#111" style={{ letterSpacing: -2 }} />
+      </div>
+      <div style={{ position: "absolute", right: 60, top: 1130, fontFamily: est.apoio.familia, fontSize: 26, color: "#111", opacity: p(f, ini + 16, 10) }}>{c.indice + 1} / —</div>
+    </AbsoluteFill>
+  );
+};
+
+/** V16: cinza com formas orgânicas desfocadas, caixa de seleção com cursor "criando" o texto */
+const Cursor: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const caixa = p(f, ini, 14);
+  return (
+    <AbsoluteFill style={{ background: "#E6E6E6", overflow: "hidden" }}>
+      {[[-80, -60], [560, 1050]].map(([x, y], i) => (
+        <div key={i} style={{ position: "absolute", left: x, top: y, width: 300, height: 300, borderRadius: "46% 54% 60% 40%", background: "#191717", filter: "blur(30px)", opacity: 0.85, rotate: `${f * (i ? -1.4 : 1.1)}deg` }} />
+      ))}
+      <div style={{ position: "absolute", left: 60, right: 60, top: 0, bottom: 0, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", textTransform: "uppercase" }}>
+        <Linha c={c} words={c.kickerWords} size={34} color="#444" fonte={est.apoio} est={est} style={{ marginBottom: 14, letterSpacing: 4 }} />
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 84, 580, 4, est.titulo)} color="#191717" fonte={est.titulo} est={est} accent={proj.destaque} />
+      </div>
+      <div style={{ position: "absolute", left: 40, right: 40, top: 360, bottom: 360, border: "2px dashed #191717", borderRadius: 6, opacity: caixa * 0.75, scale: `${lerp(0.9, 1, caixa)}` }}>
+        {[[-8, -8], [undefined, -8], [-8, undefined], [undefined, undefined]].map(([l, t], i) => (
+          <div key={i} style={{ position: "absolute", width: 14, height: 14, background: "#fff", border: "2px solid #191717", left: l === undefined ? undefined : l, right: l === undefined ? -8 : undefined, top: t === undefined ? undefined : t, bottom: t === undefined ? -8 : undefined }} />
+        ))}
+      </div>
+      <svg width={30} height={36} viewBox="0 0 30 36" style={{ position: "absolute", left: lerp(300, 650, p(f, ini, 16)), top: lerp(980, 930, p(f, ini, 16)), opacity: caixa }}><path d="M2 2 L2 28 L10 21 L16 34 L21 31 L15 19 L26 19 Z" fill="#191717" stroke="#fff" strokeWidth="2" /></svg>
+      {c.imagem ? <Flutuante src={c.imagem} w={260} y={1050} inicio={ini} /> : null}
+    </AbsoluteFill>
+  );
+};
+
+/** V10: cinza claro, quase sem texto; um objeto grande flutua com sombra de contato e brilho dourado */
+const Objetos: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(#CACED0, #E9ECED)" }}>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 150, textAlign: "center" }}>
+        <Linha c={c} words={c.kickerWords} size={30} color={proj.destaque} fonte={est.apoio} est={est} style={{ marginBottom: 10, letterSpacing: 4, textTransform: "uppercase" }} />
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 56, 600, 3, est.titulo)} color="#1F3A3E" fonte={est.titulo} est={est} accent={proj.destaque} />
+      </div>
+      <At x={360} y={780}>
+        <div style={{ position: "absolute", width: 520, height: 520, borderRadius: 999, background: `radial-gradient(closest-side, ${proj.marcador}aa, transparent)`, flexShrink: 0, opacity: p(f, ini, 20) }} />
+      </At>
+      {c.imagem ? <Flutuante src={c.imagem} w={640} y={780} inicio={ini} /> : <At x={360} y={780}><div style={{ width: 260, height: 260, borderRadius: 60, background: proj.destaque, flexShrink: 0, opacity: 0.8 }} /></At>}
+    </AbsoluteFill>
+  );
+};
+
+/** V13: explainer editorial amarelo; imagem e texto trocam de lado a cada cena, imagem com borda de papel rasgado */
+const Amarelo: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const cima = c.indice % 2 === 0;
+  const rasgado = "polygon(1% 3%, 18% 0%, 40% 2%, 63% 0%, 84% 3%, 100% 1%, 99% 28%, 100% 55%, 98% 80%, 100% 99%, 76% 100%, 52% 98%, 28% 100%, 6% 98%, 0% 74%, 2% 48%, 0% 22%)";
+  const img = (
+    <div style={{ position: "absolute", left: 80, right: 80, [cima ? "top" : "bottom"]: 150, height: 500, background: "#fff", clipPath: rasgado, boxShadow: "0 0 0 8px #fff", display: "flex", alignItems: "center", justifyContent: "center", scale: String(lerp(0.92, 1, p(f, ini, 12))), opacity: p(f, ini, 10) }}>
+      {c.imagem ? <Img src={staticFile(c.imagem)} style={{ width: 440, height: 440, objectFit: "contain", filter: "grayscale(1) contrast(1.15)" }} /> : <div style={{ fontFamily: est.apoio.familia, fontSize: 120, color: "#ddd" }}>{c.indice + 1}</div>}
+      <div style={{ position: "absolute", left: 30, bottom: 40, width: 190 * p(f, ini + 8, 12), height: 14, background: proj.marcador, opacity: 0.8, rotate: "-3deg" }} />
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(90% 70% at 50% 50%, #FBFBFB, #E8E8E8)" }}>
+      <AbsoluteFill style={{ border: "2px solid #11111122", margin: 40 }} />
+      {img}
+      <div style={{ position: "absolute", left: 60, right: 60, [cima ? "bottom" : "top"]: 160, textAlign: "left" }}>
+        <Linha c={c} words={c.kickerWords} size={34} color="#555" fonte={est.apoio} est={est} style={{ marginBottom: 10 }} />
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 84, 600, 3, est.titulo)} color="#111" fonte={est.titulo} est={est} marker={proj.marcador} style={{ fontWeight: 800 }} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** V15: carta datilografada ao fundo, foto que sobe de dentro da moldura, fita nos cantos e palavra gigante transparente */
+const Arquivo: React.FC<CenaProps> = ({ c, proj, est }) => {
+  const f = useCurrentFrame();
+  const ini = fr(c.start);
+  const subir = p(f, ini, 16);
+  const gigante = (c.titleWords.find((w) => w.mark) ?? c.titleWords[0])?.text ?? "";
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(#2a2a2a, #111)", overflow: "hidden" }}>
+      <div style={{ position: "absolute", inset: 40, fontFamily: "'Courier New', monospace", fontSize: 22, lineHeight: 1.7, color: "#ffffff14", overflow: "hidden", wordBreak: "break-all" }}>{(c.title + " ").repeat(40)}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 420, textAlign: "center", fontFamily: est.titulo.familia, fontWeight: 900, fontSize: 250, color: "transparent", WebkitTextStroke: "2px #ffffff30", textTransform: "uppercase", whiteSpace: "nowrap", translate: `${(f - ini) * -1.2}px 0px` }}>{gigante}</div>
+      <div style={{ position: "absolute", left: 120, top: 640, width: 480, height: 420, background: "linear-gradient(#bdbdbd, #5a5a5a)", opacity: p(f, ini, 8) }}>
+        {[[-26, -14, -30], [440, -14, 30], [-26, 394, 30], [440, 394, -30]].map(([x, y, r], i) => <div key={i} style={{ position: "absolute", left: x, top: y, width: 70, height: 26, background: "#d8d0b8aa", rotate: `${r}deg` }} />)}
+      </div>
+      {c.imagem ? (
+        <At x={360} y={lerp(1000, 780, subir)}>
+          <Img src={staticFile(c.imagem)} style={{ width: 520, height: 520, objectFit: "contain", maxWidth: "none", flexShrink: 0, filter: "grayscale(1) contrast(1.1)", opacity: subir }} />
+        </At>
+      ) : null}
+      <div style={{ position: "absolute", left: 60, right: 60, top: 150, textAlign: "left" }}>
+        <Linha c={c} words={c.kickerWords} size={34} color="#cfcfcf" fonte={est.apoio} est={est} escuro style={{ marginBottom: 8 }} />
+        <Linha c={c} words={c.titleWords} size={caber(c.title, 78, 600, 4, est.titulo)} color="#f1f1f1" fonte={est.titulo} est={est} accent={proj.destaque} escuro />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const CENAS: Record<Modelo, React.FC<CenaProps>> = { gancho: Gancho, editorial: Editorial, escuro: Escuro, agencia: Agencia, explicacao: Explicacao, papel: Papel, saas: Saas, cinema: Cinema, minimal: Minimal, kinetic: Kinetic, lancamento: Lancamento, interface: Interface, showcase: Showcase, colagem: Colagem, cursor: Cursor, objetos: Objetos, amarelo: Amarelo, arquivo: Arquivo };
 
 /* ---------- transições (mesmos tempos dos efeitos sonoros) ---------- */
 

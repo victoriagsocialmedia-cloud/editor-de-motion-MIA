@@ -239,6 +239,40 @@ const App: React.FC = () => {
   const mudar = (parcial: Partial<Projeto>) => setProj((p) => ({ ...p, ...parcial }));
   const mudarCena = (i: number, parcial: Partial<CenaProj>) => setProj((p) => ({ ...p, cenas: p.cenas.map((c, k) => (k === i ? { ...c, ...parcial } : c)) }));
 
+  /** gera uma imagem nova para a cena (frase + estilo da referência) e já a coloca nela */
+  const [gerandoImg, setGerandoImg] = useState<number | "todas" | null>(null);
+  const gerarImagem = async (i: number, cena: CenaProj): Promise<boolean> => {
+    const texto = [cena.kicker, cena.title].filter(Boolean).join(" ");
+    try {
+      const { caminho } = await api("/api/imagem", json({ texto, modelo: cena.modelo, destaque: proj.destaque }));
+      setArquivos((a) => ({ ...a, imagens: [...a.imagens, caminho] }));
+      mudarCena(i, { imagem: caminho });
+      return true;
+    } catch (e) {
+      setMsg(`Cena ${i + 1}: ${(e as Error).message}`);
+      return false;
+    }
+  };
+  const gerarUma = async (i: number) => {
+    setGerandoImg(i);
+    setMsg(`Gerando a imagem da cena ${i + 1}... (leva uns 20 segundos)`);
+    if (await gerarImagem(i, proj.cenas[i])) setMsg(`Imagem da cena ${i + 1} pronta.`);
+    setGerandoImg(null);
+  };
+  const gerarTodas = async () => {
+    setGerandoImg("todas");
+    let feitas = 0;
+    for (let i = 0; i < proj.cenas.length; i++) {
+      const c = proj.cenas[i];
+      if (c.modelo === "agencia" || c.modelo === "explicacao" || !contarPalavras({ ...proj, cenas: [c] })) continue;
+      setMsg(`Gerando imagens... cena ${i + 1} de ${proj.cenas.length}`);
+      if (!(await gerarImagem(i, c))) break;
+      feitas++;
+    }
+    setGerandoImg(null);
+    if (feitas) setMsg(`${feitas} imagens geradas e aplicadas nas cenas.`);
+  };
+
   const enviar = async (arquivo: File) => {
     setMsg(`Enviando ${arquivo.name}...`);
     const eFonte = /\.(ttf|otf|woff2?)$/i.test(arquivo.name);
@@ -398,6 +432,12 @@ const App: React.FC = () => {
         ))}
       </div>
       <div className="titulo">Suas cenas</div>
+      {WEB ? (
+        <div className="linha" style={{ marginBottom: 12 }}>
+          <button className="principal" disabled={gerandoImg !== null || !proj.cenas.length} onClick={gerarTodas}>{gerandoImg === "todas" ? "Gerando..." : "✦ Gerar imagens para todas as cenas"}</button>
+          <span className="ajuda">Cria uma imagem nova para cada frase, no estilo da referência escolhida. Cada imagem gasta créditos do serviço de imagem.</span>
+        </div>
+      ) : null}
       {proj.cenas.map((c, i) => {
         const t = cenasTempo.find((x) => x.indice === i);
         return (
@@ -417,6 +457,7 @@ const App: React.FC = () => {
                   <option value="">Sem imagem</option>
                   {arquivos.imagens.map((a) => <option key={a}>{a}</option>)}
                 </select>
+                {WEB ? <button className="botao" style={{ gridColumn: "1 / -1" }} disabled={gerandoImg !== null || c.modelo === "agencia" || c.modelo === "explicacao"} onClick={() => gerarUma(i)}>{gerandoImg === i ? "Gerando..." : "✦ Gerar imagem para esta cena"}</button> : null}
                 <select className="campo" value={c.transicao} onChange={(e) => mudarCena(i, { transicao: e.target.value as Transicao })} disabled={i === proj.cenas.length - 1} aria-label={`Transição da cena ${i + 1}`}>
                   {Object.entries(TRANSICOES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
