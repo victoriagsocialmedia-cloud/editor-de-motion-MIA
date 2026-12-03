@@ -837,7 +837,7 @@ const App: React.FC = () => {
 
         <div className="lado">
           <div className="tela">
-            <Player component={EditorVideo} inputProps={proj} durationInFrames={duracao} fps={FPS} compositionWidth={720} compositionHeight={1280} controls loop initialFrame={Math.min(duracao - 1, 45)} style={{ width: 400, height: 711 }} acknowledgeRemotionLicense />
+            <Player component={EditorVideo} inputProps={proj} durationInFrames={duracao} fps={FPS} compositionWidth={720} compositionHeight={1280} controls loop initialFrame={Math.min(duracao - 1, 45)} style={{ width: "100%", maxWidth: 400 }} acknowledgeRemotionLicense />
           </div>
           <div className="painel" style={{ padding: 14, marginTop: 14 }}>
             <div className="linha" style={{ justifyContent: "space-between" }}>
