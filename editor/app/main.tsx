@@ -244,7 +244,7 @@ const App: React.FC = () => {
   const gerarImagem = async (i: number, cena: CenaProj): Promise<boolean> => {
     const texto = [cena.kicker, cena.title].filter(Boolean).join(" ");
     try {
-      const { caminho } = await api("/api/imagem", json({ texto, modelo: cena.modelo, destaque: proj.destaque }));
+      const { caminho } = await api("/api/voz/imagem", json({ texto, modelo: cena.modelo, destaque: proj.destaque }));
       setArquivos((a) => ({ ...a, imagens: [...a.imagens, caminho] }));
       mudarCena(i, { imagem: caminho });
       return true;

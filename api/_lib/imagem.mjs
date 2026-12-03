@@ -1,8 +1,7 @@
 // Gera uma imagem (objeto recortado, fundo transparente) que combina com a frase da cena e com o estilo da referência.
 // Precisa da chave OPENAI_API_KEY nas variáveis da Vercel. Cada imagem gerada gasta créditos da conta de quem criou a chave.
 import { randomUUID } from "node:crypto";
-import { exigir } from "./_lib/auth.mjs";
-import { guardar, slug } from "./_lib/blob.mjs";
+import { guardar, slug } from "./blob.mjs";
 
 /** como cada modelo de cena "enxerga" o objeto: ajuda a imagem a casar com a referência */
 const ESTILOS = {
@@ -26,8 +25,7 @@ const ESTILOS = {
   agencia: "flat bold vector object, single colour",
 };
 
-export default async function handler(req, res) {
-  if (!exigir(req, res)) return;
+export async function gerarImagem(req, res) {
   const chave = process.env.OPENAI_API_KEY;
   if (!chave) return res.status(501).json({ erro: "A geração de imagem ainda não foi ligada: falta a chave OPENAI_API_KEY na Vercel." });
   try {

@@ -8,8 +8,7 @@
     "api/render.mjs": { "maxDuration": 300 },
     "api/voz/[acao].mjs": { "maxDuration": 120 },
     "api/sincronizar.mjs": { "maxDuration": 120 },
-    "api/inspiracao.mjs": { "maxDuration": 120 },
-    "api/imagem.mjs": { "maxDuration": 120 }
+    "api/inspiracao.mjs": { "maxDuration": 120 }
   },
   "rewrites": [
     { "source": "/editor/:path*", "destination": "/api/f?p=editor/:path*" },
