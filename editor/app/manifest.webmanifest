@@ -1,0 +1,15 @@
+{
+  "name": "Editor de motion · MIA Advogados",
+  "short_name": "Editor MIA",
+  "description": "Editor de vídeos motion da MIA Advogados",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#242916",
+  "theme_color": "#242916",
+  "icons": [
+    { "src": "/marca/icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/marca/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -25,6 +25,7 @@ await esbuild.build({
   logLevel: "error",
 });
 fs.copyFileSync(path.join(RAIZ, "editor", "app", "index.html"), path.join(SAIDA, "index.html"));
+fs.copyFileSync(path.join(RAIZ, "editor", "app", "manifest.webmanifest"), path.join(SAIDA, "manifest.webmanifest"));
 // identidade visual da marca (logos e fontes)
 fs.cpSync(path.join(RAIZ, "editor", "app", "marca"), path.join(SAIDA, "marca"), { recursive: true });
 
