@@ -111,6 +111,7 @@ const api = async (url: string, init?: RequestInit) => {
 const apiBase = async (url: string, init?: RequestInit) => {
   const r = await fetch(url, init);
   const j = await r.json().catch(() => ({}));
+  if (r.status === 503 && j.manutencao && WEB) { window.dispatchEvent(new CustomEvent("manutencao", { detail: j.volta })); throw new Error(j.erro ?? "Em manutenção."); }
   if (r.status === 401 && WEB) { window.dispatchEvent(new Event("sessao-expirada")); throw new Error(j.erro ?? "Entre com a senha."); }
   if (!r.ok) throw new Error(j.erro ?? r.statusText);
   return j;
@@ -935,16 +936,25 @@ const App: React.FC = () => {
 
 /** versão hospedada: pede a senha antes de abrir o editor */
 const Entrada: React.FC = () => {
-  const [estado, setEstado] = useState<"verificando" | "entrar" | "ok">(WEB ? "verificando" : "ok");
+  const [estado, setEstado] = useState<"verificando" | "entrar" | "ok" | "manutencao">(WEB ? "verificando" : "ok");
+  const [volta, setVolta] = useState("06/01");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   useEffect(() => {
     if (!WEB) return;
-    fetch("/api/sessao").then((r) => setEstado(r.ok ? "ok" : "entrar")).catch(() => setEstado("entrar"));
+    const manutencao = (v?: string) => { if (v) setVolta(v); setEstado("manutencao"); };
+    fetch("/api/sessao")
+      .then(async (r) => {
+        if (r.status === 503) { const j = await r.json().catch(() => ({})); if (j.manutencao) return manutencao(j.volta); }
+        setEstado(r.ok ? "ok" : "entrar");
+      })
+      .catch(() => setEstado("entrar"));
     const f = () => setEstado("entrar");
+    const m = (e: Event) => manutencao((e as CustomEvent<string>).detail);
     window.addEventListener("sessao-expirada", f);
-    return () => window.removeEventListener("sessao-expirada", f);
+    window.addEventListener("manutencao", m);
+    return () => { window.removeEventListener("sessao-expirada", f); window.removeEventListener("manutencao", m); };
   }, []);
   const entrar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -958,6 +968,19 @@ const Entrada: React.FC = () => {
   };
   if (estado === "ok") return <App />;
   if (estado === "verificando") return null;
+  if (estado === "manutencao") {
+    return (
+      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "var(--preto)", color: "#f7f1eb", textAlign: "center" }}>
+        <div style={{ maxWidth: 420 }}>
+          <img src="/marca/mia-horizontal-coral-on-dark.png" alt="MIA Advogados" style={{ height: 38, display: "block", margin: "0 auto 36px" }} />
+          <div style={{ fontSize: 12, fontWeight: 500, letterSpacing: ".18em", textTransform: "uppercase", color: "#d7c8bd", marginBottom: 14 }}>Editor de motion</div>
+          <h1 style={{ fontFamily: "FlowersOfNineties, Georgia, serif", fontStyle: "italic", fontWeight: 400, fontSize: 54, lineHeight: 1.05, margin: "0 0 18px", color: "var(--acento)" }}>Em manutenção</h1>
+          <p style={{ fontSize: 17, lineHeight: 1.55, margin: 0, color: "#f7f1eb" }}>O editor está em pausa para ajustes e volta no dia <b>{volta}</b>.</p>
+          <p style={{ fontSize: 14, margin: "14px 0 0", color: "#d7c8bd" }}>Seus projetos salvos continuam guardados.</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 20 }}>
       <form onSubmit={entrar} className="painel" style={{ width: "min(380px, 100%)", padding: 28 }}>

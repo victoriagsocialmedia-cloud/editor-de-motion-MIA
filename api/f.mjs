@@ -2,8 +2,10 @@
 // (evita bloqueio de CORS em fontes e em leitura de quadros de vídeo) e com suporte a Range (vídeo/áudio).
 import { Readable } from "node:stream";
 import { caminhoSeguro, urlDe } from "./_lib/blob.mjs";
+import { barrarSeManutencao } from "./_lib/manutencao.mjs";
 
 export default async function handler(req, res) {
+  if (barrarSeManutencao(res)) return;
   const p = caminhoSeguro(String(req.query.p ?? ""));
   if (!p) return res.status(404).json({ erro: "Não encontrado." });
   try {
